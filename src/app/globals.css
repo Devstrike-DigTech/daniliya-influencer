@@ -33,14 +33,14 @@
 
 @theme {
   /* Palette sampled from the Figma exports (Home.png) */
-  --color-brand: #d4a017;
+  --color-brand: #8545c7;
   --color-ink: #212121;
   --color-coal: #2d2d2d;
   --color-cream: #fdfaf3;
   --color-paper: #ffffff;
   --color-navy: #1b3a6b;
   --color-teal: #0e7490;
-  --color-gold: #d4a017;
+  --color-gold: #8545c7;
   --font-sans: "Product Sans", var(--font-fallback), Arial, Helvetica,
     sans-serif;
 }
@@ -54,7 +54,7 @@ body {
 /* Giant outlined DANILIYA wordmark used in the footer */
 .wordmark-outline {
   color: transparent;
-  -webkit-text-stroke: 2px rgba(212, 160, 23, 0.5);
+  -webkit-text-stroke: 2px rgba(133, 69, 199, 0.5);
   letter-spacing: 0.02em;
 }
 
