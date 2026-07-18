@@ -1,48 +1,60 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Icon from "@/components/Icon";
-import Countdown from "@/components/Countdown";
+import { naira } from "@/lib/dashboard";
 import {
-  campaignEarnings,
-  earningsSummary,
-  payoutBatch,
-  payoutHistory,
-} from "@/lib/dashboard";
+  money,
+  shortDate,
+  titleCase,
+  type Earnings,
+  type Payouts,
+} from "@/lib/influencer";
 
-const TABS = ["Payout History", "Earnings by Campaign"] as const;
+const TABS = ["Conversions", "Payout History"] as const;
 
 function statusStyle(s: string) {
-  if (s === "Paid" || s === "Active") return "bg-green-600/12 text-green-700";
-  if (s === "Scheduled") return "bg-amber-500/15 text-amber-700";
-  if (s === "Ended") return "bg-red-500/12 text-red-600";
+  const v = s.toUpperCase();
+  if (v === "DISBURSED" || v === "PAID" || v === "CONFIRMED")
+    return "bg-green-600/12 text-green-700";
+  if (v === "PENDING") return "bg-amber-500/15 text-amber-700";
+  if (v === "REVERSED" || v === "FAILED") return "bg-red-500/12 text-red-600";
   return "bg-ink/10 text-ink/60";
 }
 
-export default function EarningsView() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Earnings by Campaign");
-  const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
+/**
+ * Removed for lack of API backing: the "next Monday payout" banner and its
+ * countdown (no payout schedule, batch date or minimum is exposed), the
+ * "Earnings by campaign" tab (earnings records carry no campaign reference),
+ * and the earnings table's Reference / Method / Campaigns / Clicks columns —
+ * a record is only { amount, status, at }. Lifetime earnings is likewise gone:
+ * the API summarises pending and disbursed only.
+ */
+export default function EarningsView({
+  earnings,
+  payouts,
+}: {
+  earnings: Earnings;
+  payouts: Payouts | null;
+}) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Conversions");
 
-  const payouts = useMemo(
-    () => payoutHistory.filter((r) => !q || r.reference.toLowerCase().includes(q)),
-    [q],
-  );
-  const byCampaign = useMemo(
-    () => campaignEarnings.filter((r) => !q || r.campaign.toLowerCase().includes(q)),
-    [q],
-  );
+  const summary = [
+    { label: "Pending", value: naira(money(earnings.summary.pending)), icon: "clock" },
+    { label: "Disbursed", value: naira(money(earnings.summary.disbursed)), icon: "wallet" },
+    { label: "Conversions", value: String(earnings.summary.conversions), icon: "grid" },
+  ];
 
   return (
     <>
       <h1 className="text-2xl font-bold sm:text-[28px]">Earnings &amp; payouts</h1>
       <p className="mt-1 text-sm text-ink/55">
-        Track campaign earnings and weekly Monday disbursements.
+        Every conversion credited to you, and what has been paid out.
       </p>
 
       {/* Summary cards */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        {earningsSummary.map((s, i) => (
+        {summary.map((s) => (
           <div key={s.label} className="overflow-hidden rounded-2xl border border-ink/10 bg-white">
             <div className="flex items-start justify-between p-5">
               <div>
@@ -50,7 +62,7 @@ export default function EarningsView() {
                 <p className="mt-2 text-[26px] font-bold leading-none">{s.value}</p>
               </div>
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/15 text-brand">
-                <Icon name={i === 1 ? "clock" : "wallet"} size={17} />
+                <Icon name={s.icon} size={17} />
               </span>
             </div>
             <span aria-hidden className="block h-1 w-full bg-brand" />
@@ -58,7 +70,8 @@ export default function EarningsView() {
         ))}
       </div>
 
-      {/* Next Monday payout banner */}
+      {/* Wallet balance. GET /me/payouts is the only payout source; it exposes a
+          balance and a history list, with no scheduled payout date. */}
       <div className="relative mt-6 overflow-hidden rounded-2xl bg-[#161616] p-6 text-white">
         <div
           aria-hidden
@@ -71,103 +84,93 @@ export default function EarningsView() {
         <div className="relative flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="flex items-center gap-2 text-sm font-bold text-brand">
-              <Icon name="wallet" size={15} /> Next Monday Payout
+              <Icon name="wallet" size={15} /> Wallet balance
             </p>
-            <p className="mt-3 text-[30px] font-bold leading-none">{payoutBatch.amount}</p>
+            <p className="mt-3 text-[30px] font-bold leading-none">
+              {payouts ? naira(money(payouts.walletBalance)) : "—"}
+            </p>
             <p className="mt-2 text-sm text-white/65">
-              Minimum payout: {payoutBatch.minimum} · Next auto-payout: Monday, 10:00 WAT
+              {payouts
+                ? "Paid out by the Daniliya finance team. No payout date is scheduled yet."
+                : "Payout details are unavailable right now."}
             </p>
           </div>
-          <Countdown
-            seconds={payoutBatch.seconds}
-            className="font-mono text-[40px] font-bold tracking-tight tabular-nums text-white/85"
-          />
         </div>
       </div>
 
       {/* Table card */}
       <div className="mt-6 rounded-2xl border border-ink/10 bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex gap-1 rounded-xl bg-ink/5 p-1">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
-                  tab === t ? "bg-white shadow-sm" : "text-ink/55 hover:text-ink"
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2.5 rounded-xl border border-ink/15 px-4 py-2.5 lg:w-72">
-            <Icon name="search" size={15} className="text-ink/40" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by ID, name"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-ink/35"
-            />
-          </label>
+        <div className="flex gap-1 rounded-xl bg-ink/5 p-1 lg:w-fit">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
+                tab === t ? "bg-white shadow-sm" : "text-ink/55 hover:text-ink"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
         </div>
 
         <div className="mt-5 overflow-x-auto">
-          {tab === "Payout History" ? (
-            <table className="w-full min-w-[640px] text-sm">
+          {tab === "Conversions" ? (
+            earnings.records.length === 0 ? (
+              <p className="py-10 text-center text-sm text-ink/50">
+                No conversions have been credited to you yet.
+              </p>
+            ) : (
+              <table className="w-full min-w-[420px] text-sm">
+                <thead>
+                  <tr className="text-left text-xs uppercase tracking-wide text-ink/45">
+                    <th className="pb-3 font-bold">Date</th>
+                    <th className="pb-3 font-bold">Amount</th>
+                    <th className="pb-3 font-bold">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ink/5">
+                  {earnings.records.map((r, i) => (
+                    <tr key={`${r.at}-${i}`}>
+                      <td className="py-3.5 text-ink/60">{shortDate(r.at)}</td>
+                      <td className="py-3.5 font-bold">{naira(money(r.amount))}</td>
+                      <td className="py-3.5">
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(r.status)}`}
+                        >
+                          {titleCase(r.status)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          ) : !payouts || payouts.history.length === 0 ? (
+            <p className="py-10 text-center text-sm text-ink/50">
+              You have no payouts yet. They appear here once finance disburses a batch.
+            </p>
+          ) : (
+            <table className="w-full min-w-[520px] text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-ink/45">
-                  <th className="pb-3 font-bold">Reference</th>
-                  <th className="pb-3 font-bold">Date</th>
-                  <th className="pb-3 font-bold">Method</th>
-                  <th className="pb-3 font-bold">Campaigns</th>
+                  <th className="pb-3 font-bold">Batch</th>
+                  <th className="pb-3 font-bold">Scheduled</th>
                   <th className="pb-3 font-bold">Amount</th>
                   <th className="pb-3 font-bold">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ink/5">
-                {payouts.map((r) => (
-                  <tr key={r.reference}>
-                    <td className="py-3.5 font-bold">{r.reference}</td>
-                    <td className="py-3.5 text-ink/60">{r.date}</td>
-                    <td className="py-3.5 text-ink/60">{r.method}</td>
-                    <td className="py-3.5 text-ink/60">{r.campaigns}</td>
-                    <td className="py-3.5 font-bold">{r.amount}</td>
+                {payouts.history.map((p, i) => (
+                  <tr key={`${p.batch}-${i}`}>
+                    <td className="py-3.5 font-bold">{p.batch}</td>
+                    <td className="py-3.5 text-ink/60">{shortDate(p.scheduledDate)}</td>
+                    <td className="py-3.5 font-bold">{naira(money(p.amount))}</td>
                     <td className="py-3.5">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(r.status)}`}>
-                        {r.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-ink/45">
-                  <th className="pb-3 font-bold">Campaign</th>
-                  <th className="pb-3 font-bold">Model</th>
-                  <th className="pb-3 font-bold">Clicks</th>
-                  <th className="pb-3 font-bold">Conv.</th>
-                  <th className="pb-3 font-bold">Rate</th>
-                  <th className="pb-3 font-bold">Earned</th>
-                  <th className="pb-3 font-bold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/5">
-                {byCampaign.map((r) => (
-                  <tr key={r.campaign}>
-                    <td className="py-3.5 font-bold">{r.campaign}</td>
-                    <td className="py-3.5 text-ink/60">{r.model}</td>
-                    <td className="py-3.5 text-ink/60">{r.clicks.toLocaleString()}</td>
-                    <td className="py-3.5 text-ink/60">{r.conversions}</td>
-                    <td className="py-3.5 text-ink/60">{r.rate}</td>
-                    <td className="py-3.5 font-bold">{r.earned}</td>
-                    <td className="py-3.5">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(r.status)}`}>
-                        {r.status}
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyle(p.status)}`}
+                      >
+                        {titleCase(p.status)}
                       </span>
                     </td>
                   </tr>

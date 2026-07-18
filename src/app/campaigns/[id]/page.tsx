@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { campaigns, campaignById } from "@/lib/dashboard";
+import { apiFetchSafe } from "@/lib/api";
+import type { Campaign } from "@/lib/influencer";
 import CampaignBrief from "./CampaignBrief";
 
-export function generateStaticParams() {
-  return campaigns.map((c) => ({ id: c.id }));
+/**
+ * Deliberately no generateStaticParams: the assignment list is per-creator and
+ * changes as briefs are accepted and posts submitted, so this route stays
+ * dynamic and 404s on an id the signed-in creator isn't assigned to.
+ */
+async function findCampaign(id: string): Promise<Campaign | null> {
+  const mine = await apiFetchSafe<Campaign[]>("/influencer/campaigns");
+  return mine?.find((c) => c.campaignId === id) ?? null;
 }
 
 export async function generateMetadata({
@@ -13,8 +20,8 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const c = campaignById(id);
-  return { title: c ? `${c.brand} — ${c.product}` : "Campaign" };
+  const campaign = await findCampaign(id);
+  return { title: campaign?.title ?? "Campaign" };
 }
 
 export default async function CampaignPage({
@@ -23,7 +30,7 @@ export default async function CampaignPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const campaign = campaignById(id);
+  const campaign = await findCampaign(id);
   if (!campaign) notFound();
   return <CampaignBrief campaign={campaign} />;
 }

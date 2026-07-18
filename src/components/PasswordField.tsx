@@ -6,11 +6,16 @@ import Icon from "@/components/Icon";
 /** Password input with an animated show/hide toggle. */
 export default function PasswordField({
   placeholder = "Password",
+  id,
+  name,
   value,
   onChange,
   required,
 }: {
   placeholder?: string;
+  /** Set when the field is submitted as part of a plain <form>. */
+  id?: string;
+  name?: string;
   value?: string;
   onChange?: (v: string) => void;
   required?: boolean;
@@ -21,6 +26,8 @@ export default function PasswordField({
     <div className="relative">
       <input
         type={show ? "text" : "password"}
+        id={id}
+        name={name}
         value={value}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         placeholder={placeholder}
