@@ -1,8 +1,67 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { apiFetch, ApiError } from "@/lib/api";
 
 export type PasswordState = { ok: boolean; message: string } | null;
+
+export type KycFormState = { ok: boolean; error?: string } | null;
+
+/**
+ * Complete verification (or add a payout account) from Settings — the identity
+ * fields ride only when present, so it doubles as "add another bank account".
+ */
+export async function submitKycFromSettings(
+  _prev: KycFormState,
+  formData: FormData,
+): Promise<KycFormState> {
+  const accountNumber = String(formData.get("accountNumber") ?? "");
+  const bankCode = String(formData.get("bankCode") ?? "");
+  const idType = String(formData.get("idType") ?? "");
+  const idNumber = String(formData.get("idNumber") ?? "").trim();
+  const dob = String(formData.get("dob") ?? "").trim();
+
+  if (!/^\d{10}$/.test(accountNumber)) return { ok: false, error: "Enter your 10-digit account number." };
+  if (!bankCode) return { ok: false, error: "Select your bank." };
+
+  const wantsKyc = Boolean(idType || idNumber);
+  if (wantsKyc) {
+    if (!idType) return { ok: false, error: "Select your ID type." };
+    if (!idNumber) return { ok: false, error: "Enter your ID number." };
+  }
+
+  let accountId: string;
+  try {
+    const account = await apiFetch<{ id: string }>("/me/bank-accounts", {
+      method: "POST",
+      body: JSON.stringify({ accountNumber, bankCode, isDefault: true }),
+    });
+    accountId = account.id;
+  } catch (err) {
+    if (err instanceof ApiError && /already saved/i.test(err.message)) {
+      const accounts = await apiFetch<{ id: string; accountNumber: string }[]>("/me/bank-accounts");
+      const found = accounts.find((a) => a.accountNumber === accountNumber);
+      if (!found) return { ok: false, error: err.message };
+      accountId = found.id;
+    } else {
+      return { ok: false, error: err instanceof ApiError ? err.message : "Could not verify that bank account." };
+    }
+  }
+
+  if (wantsKyc) {
+    try {
+      await apiFetch("/kyc", {
+        method: "POST",
+        body: JSON.stringify({ idType, idNumber, ...(dob ? { dob } : {}), bankAccountId: accountId }),
+      });
+    } catch (err) {
+      return { ok: false, error: err instanceof ApiError ? err.message : "Could not submit your KYC." };
+    }
+  }
+
+  revalidatePath("/profile");
+  return { ok: true };
+}
 
 /**
  * POST /auth/change-password — the only write the profile page can make. The

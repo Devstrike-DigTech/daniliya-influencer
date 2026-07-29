@@ -10,7 +10,9 @@ import {
   type Me,
   type OnboardingStatus,
 } from "@/lib/influencer";
+import type { Bank } from "@/components/onboarding/BankAccountFields";
 import { changePassword, type PasswordState } from "./actions";
+import KycModal from "./KycModal";
 
 const TABS = ["Personal & KYC", "Security"] as const;
 const label = "mb-1.5 block text-sm font-bold";
@@ -35,12 +37,15 @@ export default function ProfileTabs({
   me,
   status,
   kyc,
+  bankList,
 }: {
   me: Me | null;
   status: OnboardingStatus | null;
   kyc: KycMe | null;
+  bankList: Bank[];
 }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Personal & KYC");
+  const [kycModal, setKycModal] = useState<{ needsKyc: boolean } | null>(null);
   const [state, formAction, pending] = useActionState<PasswordState, FormData>(
     changePassword,
     null,
@@ -145,10 +150,14 @@ export default function ProfileTabs({
                   Recorded status: {titleCase(kyc.status)}
                 </p>
               )}
-              <p className="mt-3 text-xs leading-relaxed text-ink/50">
-                Bank verification is currently unavailable on the API, so KYC
-                cannot be completed from this portal yet.
-              </p>
+              {!kyc?.submitted && (
+                <button
+                  onClick={() => setKycModal({ needsKyc: true })}
+                  className="mt-3 inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
+                >
+                  Complete verification
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -205,6 +214,14 @@ export default function ProfileTabs({
             </form>
           </div>
         </div>
+      )}
+
+      {kycModal && (
+        <KycModal
+          bankList={bankList}
+          needsKyc={kycModal.needsKyc}
+          onClose={() => setKycModal(null)}
+        />
       )}
     </>
   );
