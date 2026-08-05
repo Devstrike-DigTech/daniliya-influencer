@@ -7,6 +7,38 @@ export type PasswordState = { ok: boolean; message: string } | null;
 
 export type KycFormState = { ok: boolean; error?: string } | null;
 
+export type ProfileState = { ok: boolean; message: string } | null;
+
+/** PATCH /influencer/profile — niche, following, bio and social handles. */
+export async function updateProfile(
+  _prev: ProfileState,
+  formData: FormData,
+): Promise<ProfileState> {
+  const str = (k: string) => String(formData.get(k) ?? "").trim();
+  const followingRaw = str("followerCount").replace(/[^\d]/g, "");
+
+  try {
+    await apiFetch("/influencer/profile", {
+      method: "PATCH",
+      body: JSON.stringify({
+        niche: str("niche"),
+        bio: str("bio"),
+        ...(followingRaw ? { followerCount: Number(followingRaw) } : {}),
+        socialHandles: {
+          instagram: str("instagram"),
+          twitter: str("twitter"),
+          youtube: str("youtube"),
+          tiktok: str("tiktok"),
+        },
+      }),
+    });
+    revalidatePath("/profile");
+    return { ok: true, message: "Changes saved." };
+  } catch (err) {
+    return { ok: false, message: err instanceof ApiError ? err.message : "Could not save your details." };
+  }
+}
+
 /**
  * Complete verification (or add a payout account) from Settings — the identity
  * fields ride only when present, so it doubles as "add another bank account".

@@ -124,6 +124,27 @@ export type Overview = {
 /** GET /kyc/me */
 export type KycMe = { status: string | null; submitted: boolean };
 
+/** GET /me/bank-accounts */
+export type BankAccount = {
+  id: string;
+  accountNumber: string;
+  bankCode: string;
+  bankName?: string | null;
+  accountName?: string | null;
+  isDefault: boolean;
+};
+
+/** GET /influencer/profile — the creator's editable details. */
+export type InfluencerProfile = {
+  influencerCode: string;
+  niche: string | null;
+  bio: string | null;
+  followerCount: number | null;
+  socialHandles: { instagram?: string; twitter?: string; youtube?: string; tiktok?: string };
+  isApproved: boolean;
+  rejectedReason: string | null;
+};
+
 /* ── Formatting ──────────────────────────────────────────── */
 
 /** Money arrives as a string ("3500"). Coerce safely; bad input reads as 0. */
