@@ -32,15 +32,16 @@
 }
 
 @theme {
-  /* Palette sampled from the Figma exports (Home.png) */
-  --color-brand: #8545c7;
+  /* Influencer brand is Daniliya gold, per the portal design set
+     (Influencer Dashboard/Campaigns/Earnings/Profile). */
+  --color-brand: #d4a017;
   --color-ink: #212121;
   --color-coal: #2d2d2d;
   --color-cream: #fdfaf3;
   --color-paper: #ffffff;
   --color-navy: #1b3a6b;
   --color-teal: #0e7490;
-  --color-gold: #8545c7;
+  --color-gold: #d4a017;
   --font-sans: "Product Sans", var(--font-fallback), Arial, Helvetica,
     sans-serif;
 }

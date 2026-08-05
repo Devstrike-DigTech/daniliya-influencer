@@ -78,12 +78,42 @@ export type Earnings = {
 /** GET /me/payouts */
 export type Payouts = {
   walletBalance: string;
+  minPayout: string;
+  nextPayoutDate: string;
+  lifetimePaid: string;
+  payoutsToDate: number;
+  avgPayout: string;
   history: {
     batch: string;
     amount: string;
     status: string;
     scheduledDate: string | null;
   }[];
+};
+
+/** A campaign row on the dashboard — real clicks/conversions/earned. */
+export type OverviewCampaign = {
+  campaignId: string;
+  title: string;
+  brand: string;
+  cpa: string | null;
+  clicks: number;
+  conversions: number;
+  earned: string;
+};
+
+/** GET /influencer/overview — dashboard rollup, all real. */
+export type Overview = {
+  totalEarnings: string;
+  earningsMomPct: number;
+  pending: string;
+  conversions: number;
+  conversionRate: number;
+  clicksThisWeek: number;
+  clicksDeltaPct: number;
+  weekly: { label: string; amount: string }[];
+  active: OverviewCampaign[];
+  ended: OverviewCampaign[];
 };
 
 /** GET /kyc/me */
