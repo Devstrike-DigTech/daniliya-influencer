@@ -50,8 +50,12 @@ export type Submission = { postUrl: string; status: SubmissionStatus };
 export type Campaign = {
   campaignId: string;
   title: string;
+  brand: string;
+  productSlug: string | null;
   brief: string;
   status: CampaignStatus;
+  startDate: string;
+  endDate: string;
   payoutModel: "FLAT" | "COMMISSION";
   cpa: string | null;
   commissionRate: string | null;
@@ -60,6 +64,7 @@ export type Campaign = {
   accepted: boolean;
   clicks: number;
   conversions: number;
+  earned: string;
   submissions: Submission[];
 };
 
