@@ -92,8 +92,8 @@ export default function RoleStep() {
                 tabIndex={active ? 0 : -1}
                 onClick={() => pick(r.key)}
                 onKeyDown={(e) => onKeyNav(e, i)}
-                className={`relative flex h-40 flex-col justify-end rounded-2xl p-6 text-left outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
-                  r.dark ? "bg-coal text-white" : "bg-brand text-ink"
+                className={`relative flex h-40 flex-col justify-end rounded-2xl p-6 text-left text-white outline-none transition-all duration-300 focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+                  active ? "bg-coal" : "bg-brand"
                 } ${
                   active
                     ? "scale-[1.02] shadow-xl"
@@ -104,7 +104,7 @@ export default function RoleStep() {
               >
                 <span
                   className={`absolute left-6 top-6 flex h-11 w-11 items-center justify-center rounded-xl ${
-                    r.dark ? "bg-brand text-ink" : "bg-ink text-brand"
+                    active ? "bg-brand text-coal" : "bg-white/25 text-white"
                   }`}
                 >
                   <Icon name={r.icon} size={20} tint />
@@ -113,30 +113,16 @@ export default function RoleStep() {
                 {/* proper radio indicator */}
                 <span
                   className={`absolute right-6 top-6 flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors ${
-                    active
-                      ? r.dark
-                        ? "border-brand"
-                        : "border-ink"
-                      : r.dark
-                        ? "border-white/40"
-                        : "border-ink/40"
+                    active ? "border-brand" : "border-white/50"
                   }`}
                 >
-                  {active && (
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        r.dark ? "bg-brand" : "bg-ink"
-                      }`}
-                    />
-                  )}
+                  {active && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
                 </span>
 
                 <p className="flex items-center gap-1 text-lg font-bold">
                   {r.title} <Icon name="chevron-right" size={16} />
                 </p>
-                <p className={`mt-1 text-sm ${r.dark ? "text-white/70" : "text-ink/70"}`}>
-                  {r.text}
-                </p>
+                <p className="mt-1 text-sm text-white/70">{r.text}</p>
               </button>
             );
           })}
