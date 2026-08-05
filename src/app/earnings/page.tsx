@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { apiFetchSafe } from "@/lib/api";
-import type { Earnings, Payouts } from "@/lib/influencer";
+import type { Earnings, Overview, Payouts } from "@/lib/influencer";
 import EarningsView from "./EarningsView";
 
 export const metadata: Metadata = { title: "Earnings" };
 
-/** GET /influencer/earnings for the ledger, GET /me/payouts for disbursements. */
+/** Earnings ledger + payout schedule + per-campaign rollups for the by-campaign tab. */
 export default async function EarningsPage() {
-  const [earnings, payouts] = await Promise.all([
+  const [earnings, payouts, overview] = await Promise.all([
     apiFetchSafe<Earnings>("/influencer/earnings"),
     apiFetchSafe<Payouts>("/me/payouts"),
+    apiFetchSafe<Overview>("/influencer/overview"),
   ]);
 
   if (!earnings) {
@@ -23,5 +24,5 @@ export default async function EarningsPage() {
     );
   }
 
-  return <EarningsView earnings={earnings} payouts={payouts} />;
+  return <EarningsView earnings={earnings} payouts={payouts} overview={overview} />;
 }
