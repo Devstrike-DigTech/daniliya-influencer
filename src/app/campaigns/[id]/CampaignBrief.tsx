@@ -150,9 +150,9 @@ export default function CampaignBrief({ campaign: c }: { campaign: Campaign }) {
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-sm font-bold">Tracking link</span>
-                  <CopyButton value={c.utmLink} className="text-xs font-bold text-brand" />
+                  <CopyButton value={c.trackLink} className="text-xs font-bold text-brand" />
                 </div>
-                <p className="break-all rounded-xl bg-ink/[0.04] p-3 font-mono text-xs text-ink/60">{c.utmLink}</p>
+                <p className="break-all rounded-xl bg-ink/[0.04] p-3 font-mono text-xs text-ink/60">{c.trackLink}</p>
               </div>
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
@@ -163,13 +163,13 @@ export default function CampaignBrief({ campaign: c }: { campaign: Campaign }) {
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href={`https://wa.me/?text=${encodeURIComponent(c.utmLink)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-coal px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
+              <a href={`https://wa.me/?text=${encodeURIComponent(c.trackLink)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-coal px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90">
                 <Icon name="share" size={15} /> WhatsApp
               </a>
-              <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(c.utmLink)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-ink/15 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink/5">
+              <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(c.trackLink)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-ink/15 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink/5">
                 <Icon name="share" size={15} /> X / Twitter
               </a>
-              <CopyButton value={c.utmLink} className="rounded-xl border border-ink/15 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink/5" />
+              <CopyButton value={c.trackLink} className="rounded-xl border border-ink/15 px-4 py-2.5 text-sm font-bold transition-colors hover:bg-ink/5" />
             </div>
           </div>
 

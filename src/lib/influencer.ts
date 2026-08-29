@@ -61,6 +61,8 @@ export type Campaign = {
   commissionRate: string | null;
   promoCode: string;
   utmLink: string;
+  /** Click-tracked share link — routes through /track before the storefront. */
+  trackLink: string;
   accepted: boolean;
   clicks: number;
   conversions: number;
